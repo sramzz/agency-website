@@ -36,6 +36,7 @@ test("legal pages are public, indexable and linked from every public footer", ()
   const actual = walk(root)
     .filter((file) => path.basename(file) === "index.html")
     .map((file) => path.relative(root, file).replaceAll(path.sep, "/"))
+    .filter((file) => !file.startsWith("oral-10-crm/"))
     .sort();
   assert.deepEqual(actual, publicRoutes.map(routeFile).sort());
   const sitemap = read("sitemap.xml");

@@ -1,6 +1,8 @@
 User-agent: *
 Disallow: /proposals/
 Disallow: /assets/images/proposals/
+Disallow: /oral-10-crm$
+Disallow: /oral-10-crm/
 Allow: /
 
 Sitemap: https://rankingrebels.com/sitemap.xml

@@ -42,6 +42,7 @@ const publicRoutes = [
 const routeFile = (route) => route === "/" ? "index.html" : `${route.slice(1)}index.html`;
 const supportingFiles = ["blog/how-to-build-ai-workflow/pilot-kit/index.html", "blog/google-ads-for-service-businesses/worksheet/index.html", "blog/measure-digital-marketing-results/scorecard/index.html"];
 const publicFiles = [...publicRoutes.map(routeFile), ...supportingFiles];
+const crmRoutes = ["/oral-10-crm/", "/oral-10-crm/privacidad/", "/oral-10-crm/condiciones/"];
 const proposalFiles = [
   "proposals/titanium-gym-9c42e7/index.html",
   "proposals/titanium-gym-9c42e7/wellness-recommendation/index.html",
@@ -105,11 +106,33 @@ test("the public route and sitemap inventories are exact", () => {
     .filter((file) => !file.includes(`${path.sep}proposals${path.sep}`))
     .map((file) => path.relative(root, file).replaceAll(path.sep, "/"))
     .sort();
-  assert.deepEqual(actualPublicIndexFiles, [...publicFiles].sort());
+  assert.deepEqual(actualPublicIndexFiles, [...publicFiles, ...crmRoutes.map(routeFile)].sort());
 
   const sitemapUrls = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.deepEqual(sitemapUrls, publicRoutes.map((route) => `https://rankingrebels.com${route}`));
   assert.doesNotMatch(read("sitemap.xml"), /proposals|assets|404|onboarding|\/es\//);
+});
+
+test("Oral 10 CRM pages are linked and carry the requested crawler directives", () => {
+  const robots = read("robots.txt");
+  assert.ok(robots.split("\n").includes("Disallow: /oral-10-crm$"));
+  assert.ok(robots.split("\n").includes("Disallow: /oral-10-crm/"));
+  assert.doesNotMatch(read("sitemap.xml"), /oral-10-crm/);
+
+  for (const route of crmRoutes) {
+    const html = read(routeFile(route));
+    assert.match(html, /<html lang="es-CO">/);
+    assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/);
+    assert.ok(html.includes(`rel="canonical" href="https://rankingrebels.com${route}"`));
+    assert.ok(exists("oral-10-crm/styles.css"));
+  }
+
+  const home = read(routeFile(crmRoutes[0]));
+  assert.ok(home.includes('href="https://vocero-crm.rankingrebels.com/login"'));
+  assert.ok(home.includes('href="/oral-10-crm/privacidad/"'));
+  assert.ok(home.includes('href="/oral-10-crm/condiciones/"'));
+  assert.ok(home.includes('href="/oral-10-crm/condiciones/#soporte"'));
+  assert.match(read(routeFile(crmRoutes[2])), /id="soporte"/);
 });
 
 test("every public route has complete indexable metadata and shared navigation", () => {

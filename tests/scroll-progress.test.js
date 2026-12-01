@@ -25,7 +25,7 @@ test("progress calculation is proportional and safely clamped", () => {
 });
 
 test("every website page loads the shared progress assets exactly once", () => {
-  const pages = htmlFiles();
+  const pages = htmlFiles().filter((file) => !path.relative(root, file).startsWith(`oral-10-crm${path.sep}`));
   assert.equal(pages.length, 37);
 
   for (const absolutePath of pages) {
